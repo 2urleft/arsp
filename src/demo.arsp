@@ -1,0 +1,45 @@
+; Structs and enums.
+
+(struct Point ((x : f64) (y : f64)))
+
+(enum Shape
+  (Circle Point f64)   ; centre and radius
+  (Rect Point Point)   ; two opposite corners
+  Empty)
+
+(fn area ((s : Shape)) : f64
+  (match s
+    ((Circle _ r) (* 3.0 (* r r)))
+    ((Rect (Point x1 y1) (Point x2 y2)) (* (- x2 x1) (- y2 y1)))
+    (Empty 0.0)))
+
+(fn describe ((s : Shape)) : str
+  (match s
+    ((Circle c _) (concat "circle at " (show c)))
+    ((Rect a b) (concat "rect from " (concat (show a) (concat " to " (show b)))))
+    (Empty "nothing")))
+
+; An enum that holds itself through an array: an expression tree.
+(enum Expr
+  (Num i32)
+  (Sum [Expr])
+  (Product [Expr]))
+
+(fn eval ((e : Expr)) : i32
+  (match e
+    ((Num n) n)
+    ((Sum xs) (sum (map (x xs) (eval x))))
+    ((Product xs) (fold (acc 1) (x xs) (* acc (eval x))))))
+
+(fn main () : i32
+  (do
+    (print (describe (Circle (Point 0.0 0.0) 2.0)))
+    (print (area (Rect (Point 0.0 0.0) (Point 3.0 4.0))))
+    (let (shapes [Empty (Circle (Point 1.0 1.0) 1.0) (Rect (Point 0.0 0.0) (Point 2.0 2.0))])
+      (print (sum (map (s shapes) (area s)))))
+    (let (p (Point 1.0 2.0))
+      (do (print p.y)
+          (print (with p (y 9.0)))))
+    (print (eval (Sum [(Num 1) (Num 2) (Product [(Num 3) (Num 4)])])))
+    (print (Sum [(Num 1) (Product [])]))
+    0))
